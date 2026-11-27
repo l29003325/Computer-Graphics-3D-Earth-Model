@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Earth</title>
+
+<script id="vertex-shader" type="x-shader/x-vertex">
+attribute vec3 vPosition;
+attribute vec3 vNormal;
+attribute vec2 vTexCoord;
+varying vec3 N;
+varying vec2 fTexCoord;
+uniform mat4 modelViewMatrix;
+uniform mat4 projectionMatrix;
+
+void main(){
+    N = normalize((modelViewMatrix * vec4(vNormal, 0.0)).xyz);
+    fTexCoord = vTexCoord;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(vPosition, 1.0);
+}
+</script>
+
+<script id="fragment-shader" type="x-shader/x-fragment">
+precision mediump float;
+varying vec3 N;
+varying vec2 fTexCoord;
+uniform sampler2D texture;
+uniform vec3 lightDirection;
+
+void main(){
+    vec3 n = normalize(N);
+    float Kd = max(dot(normalize(lightDirection), n), 0.0);
+    vec3 base = texture2D(texture, fTexCoord).rgb;
+    gl_FragColor = vec4(base * (0.1+Kd), 1.0);
+}
+</script>
+
+<script src="Common/webgl-utils.js"></script>
+<script src="Common/initShaders.js"></script>
+<script src="Common/MV.js"></script>
+<script src="earth.js"></script>
+</head>
+
+<body>
+<canvas id="gl-canvas" width="600" height="600">
+Oops...your browser doesn't support the HTML5 canvas element
+</canvas>
+</body>
+</html>
